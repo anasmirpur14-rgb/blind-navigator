@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="bn">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Blind Navigator</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+  <style>
+    html, body { height:100%; margin:0; font-family:Arial; }
+    #map { height:100%; width:100%; }
+    #speakBtn {
+      position: absolute;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background-color: #007bff;
+      color: white;
+      border: none;
+      padding: 12px 24px;
+      border-radius: 10px;
+      font-size: 18px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div id="map"></div>
+  <button id="speakBtn">🎙️ Start Voice Guide</button>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script>
+    // Initialize map
+    const map = L.map('map').setView([23.8103, 90.4125], 13);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '© OpenStreetMap contributors'
+    }).addTo(map);
+
+    // Voice guidance simulation
+    const speakBtn = document.getElementById('speakBtn');
+    speakBtn.addEventListener('click', () => {
+      const msg = new SpeechSynthesisUtterance("দিক নির্দেশনা শুরু হচ্ছে। সামনে যান। ডান দিকে মোড় নিন।");
+      msg.lang = "bn-BD";
+      window.speechSynthesis.speak(msg);
+    });
+
+    // Current location
+    if (navigator.geolocation) {
+      navigator.geolocation.getCurrentPosition(pos => {
+        const { latitude, longitude } = pos.coords;
+        L.marker([latitude, longitude]).addTo(map)
+          .bindPopup("আপনার বর্তমান অবস্থান").openPopup();
+        map.setView([latitude, longitude], 16);
+      }, () => alert("লোকেশন পাওয়া যায়নি!"));
+    }
+  </script>
+</body>
+</html>
